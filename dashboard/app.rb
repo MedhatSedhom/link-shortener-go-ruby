@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "securerandom"
+
 require "sinatra/base"
 require_relative "lib/shortener_client"
 
