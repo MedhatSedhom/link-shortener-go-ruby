@@ -1,0 +1,15 @@
+services:
+  shortener:
+    build: ./shortener
+    ports: ["8080:8080"]
+    environment:
+      BASE_URL: http://localhost:8080
+    volumes: [shortener-data:/data]
+  dashboard:
+    build: ./dashboard
+    ports: ["4567:4567"]
+    environment:
+      SHORTENER_API: http://shortener:8080
+    depends_on: [shortener]
+volumes:
+  shortener-data:

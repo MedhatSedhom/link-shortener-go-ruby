@@ -1,0 +1,4 @@
+links.db
+*.db
+dashboard/vendor/
+.bundle/

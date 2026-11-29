@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Link Shortener Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { margin-bottom: .25rem; }
+    .stats { display: flex; gap: 1rem; margin: 1rem 0; }
+    .stat { background: #f3f4f6; border-radius: 8px; padding: .75rem 1rem; }
+    .stat b { display: block; font-size: 1.5rem; }
+    form.create { display: flex; gap: .5rem; margin: 1rem 0; }
+    input { padding: .5rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    input[name=url] { flex: 1; }
+    button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    button.del { background: #dc2626; padding: .25rem .6rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
+    .bar { background: #93c5fd; height: 8px; border-radius: 4px; }
+    .flash { background: #ecfdf5; border: 1px solid #10b981; padding: .5rem; border-radius: 6px; }
+    .error { background: #fef2f2; border: 1px solid #ef4444; padding: .5rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Link Shortener</h1>
+  <p>Ruby dashboard on top of a Go redirect service.</p>
+  <% if @flash %><p class="flash"><%= h @flash %></p><% end %>
+  <% if @error %><p class="error"><%= h @error %></p><% end %>
+
+  <div class="stats">
+    <div class="stat"><b><%= @links.size %></b>links</div>
+    <div class="stat"><b><%= @total_clicks %></b>total clicks</div>
+  </div>
+
+  <form class="create" method="post" action="/links">
+    <input name="url" type="url" placeholder="https://example.com/long/path" required>
+    <input name="code" placeholder="custom code (optional)">
+    <button type="submit">Shorten</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Short link</th><th>Target</th><th>Clicks</th><th></th><th></th></tr></thead>
+    <tbody>
+    <% max = [@links.map { |l| l["clicks"] }.max.to_i, 1].max %>
+    <% @links.each do |l| %>
+      <tr>
+        <td><a href="<%= h l["short_url"] %>"><%= h l["code"] %></a></td>
+        <td><%= h l["target_url"] %></td>
+        <td><%= l["clicks"] %></td>
+        <td style="width:120px"><div class="bar" style="width:<%= (l["clicks"] * 100 / max) %>%"></div></td>
+        <td><form method="post" action="/links/<%= h l["code"] %>/delete"><button class="del">Delete</button></form></td>
+      </tr>
+    <% end %>
+    </tbody>
+  </table>
+</body>
+</html>
